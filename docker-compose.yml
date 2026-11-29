@@ -1,0 +1,62 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      # Берём логин, пароль и имя базы из файла .env (или переменных окружения Jenkins)
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      # Именованный том (volume) хранит данные PostgreSQL на диске, чтобы книги не пропадали при перезапуске контейнера
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # pg_isready проверяет, что сервер PostgreSQL внутри контейнера полностью запустился и готов принимать запросы
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    # Имя образа берём из переменной APP_IMAGE (локально bookshelf:local, в CI/CD — адрес из GHCR)
+    image: ${APP_IMAGE:-bookshelf:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      # Пробрасываем порт 8000 контейнера на порт 8000 твоего Mac
+      - "8000:8000"
+    env_file:
+      # Загружаем переменные из локального .env (required: false нужно для CI/CD, где .env файла нет, а переменные переданы напрямую)
+      - path: .env
+        required: false
+    environment:
+      # Явно указываем хост базы = имя сервиса db внутри сети Docker Compose
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      OPENLIBRARY_BASE_URL: ${OPENLIBRARY_BASE_URL:-https://openlibrary.org}
+      OPENLIBRARY_TIMEOUT: ${OPENLIBRARY_TIMEOUT:-5}
+    depends_on:
+      db:
+        # App не запустится, пока healthcheck у db не станет healthy
+        condition: service_healthy
+    healthcheck:
+      # В python:3.12-slim нет curl, поэтому проверяем /health встроенным модулем urllib
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  postgres_data:
