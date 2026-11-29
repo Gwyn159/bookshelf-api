@@ -21,7 +21,9 @@ class Book(Base):
     # Дополнительные правила на уровне всей таблицы:
     __table_args__ = (
         # CheckConstraint — правило проверки в самой БД: рейтинг либо пустой (NULL), либо от 1 до 5.
-        CheckConstraint("rating IS NULL OR (rating >= 1 AND rating <= 5)", name="ck_books_rating_range"),
+        CheckConstraint(
+            "rating IS NULL OR (rating >= 1 AND rating <= 5)", name="ck_books_rating_range"
+        ),
     )
 
     # Синтаксис SQLAlchemy 2.0:
@@ -47,7 +49,9 @@ class Book(Base):
     )
 
     rating: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    note: Mapped[str | None] = mapped_column(Text, nullable=True)  # Text — текст без ограничения длины
+    note: Mapped[str | None] = mapped_column(
+        Text, nullable=True
+    )  # Text — текст без ограничения длины
 
     # Даты создания и обновления записи.
     # server_default=func.now() — сам сервер PostgreSQL подставит текущее время при создании строки.

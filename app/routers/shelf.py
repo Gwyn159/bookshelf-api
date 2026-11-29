@@ -20,8 +20,8 @@ def create_book(payload: BookCreate, db: Session = Depends(get_db)) -> Book:
     # payload.model_dump() превращает Pydantic-объект в обычный словарь {"title": "Dune", ...}
     # Две звёздочки ** распаковывают словарь в аргументы: Book(title="Dune", ...)
     book = Book(**payload.model_dump())
-    db.add(book)      # Добавляем новую запись в "корзину" сессии
-    db.commit()       # Сохраняем изменения в PostgreSQL
+    db.add(book)  # Добавляем новую запись в "корзину" сессии
+    db.commit()  # Сохраняем изменения в PostgreSQL
     db.refresh(book)  # Перечитываем строку из БД, чтобы получить сгенерированные id и created_at
     return book
 
@@ -34,7 +34,9 @@ def create_book(payload: BookCreate, db: Session = Depends(get_db)) -> Book:
 def list_books(
     # Query(...) описывает параметры в адресной строке после знака ?, например: /shelf?status=want&limit=10
     # alias="status" нужен, чтобы в URL параметр назывался status, а в Python — status_filter (не перекрывая импорт fastapi.status)
-    status_filter: BookStatus | None = Query(default=None, alias="status", description="Фильтр по статусу"),
+    status_filter: BookStatus | None = Query(
+        default=None, alias="status", description="Фильтр по статусу"
+    ),
     limit: int = Query(default=20, ge=1, le=100, description="Максимум записей в ответе"),
     offset: int = Query(default=0, ge=0, description="Сколько записей пропустить"),
     db: Session = Depends(get_db),

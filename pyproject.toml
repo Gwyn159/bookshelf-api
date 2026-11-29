@@ -21,3 +21,21 @@ dev = [
     "respx>=0.23.1",
     "ruff>=0.17.6",
 ]
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+# E, W — правила оформления кода (PEP 8)
+# F — логические ошибки (забытые импорты, неиспользуемые переменные)
+# I — автоматическая сортировка импортов по алфавиту и группам
+# B — поиск частых багов Python
+select = ["E", "W", "F", "I", "B"]
+# Игнорируем B008, потому что вызовы Depends(get_db) и Query(...) прямо в аргументах функций — стандарт FastAPI
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+# Добавляем корень проекта в путь поиска модулей, чтобы в тестах работал импорт "from app.main import app"
+pythonpath = ["."]
+testpaths = ["tests"]

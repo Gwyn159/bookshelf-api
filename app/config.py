@@ -16,9 +16,9 @@ class Settings(BaseSettings):
 
     # Инструкция для самой библиотеки pydantic-settings: откуда и как читать
     model_config = SettingsConfigDict(
-        env_file=".env",           # Искать файл .env в корне проекта
-        env_file_encoding="utf-8", # Читать в кодировке UTF-8
-        extra="ignore",            # Если в .env есть лишние переменные (например, для Grafana), не ругаться, а просто пропустить их
+        env_file=".env",  # Искать файл .env в корне проекта
+        env_file_encoding="utf-8",  # Читать в кодировке UTF-8
+        extra="ignore",  # Если в .env есть лишние переменные (например, для Grafana), не ругаться, а просто пропустить их
     )
 
     # @property превращает метод в обычное поле: можно писать settings.database_url без скобок ()
